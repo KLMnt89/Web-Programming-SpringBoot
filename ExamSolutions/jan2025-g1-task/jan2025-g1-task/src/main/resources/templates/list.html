@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>Archaeological Site List</title>
+</head>
+<body>
+
+<div>
+    <!-- The form below should invoke the method ArchaeologicalSiteController.listAll -->
+    <form id="filter-form" th:action="@{/archaeological-sites}" th:method="GET">
+        <label for="name">Site Name</label>
+        <input id="name" type="text" name="name"/>
+
+        <label for="areaSize">Site Area Size (in square meters)</label>
+        <input id="areaSize" type="number" name="areaSize"/>
+
+        <label for="rating">Rating</label>
+        <input id="rating" type="number" step="0.1" min="0" max="10" name="rating"/>
+
+        <label for="period">Historical Period</label>
+        <select id="period" name="period">
+            <option value="">All</option>
+            <!-- For each HistoricalPeriod you should have one <option> like below  -->
+            <option th:each="per : ${periods}"
+                    th:value="${per}"
+                    th:text="${per}"
+                    th:selected="${period != null && period == per}">
+            </option>
+
+        </select>
+
+        <label for="location">SiteLocation</label>
+        <select id="location" name="locationId">
+            <option value="">All</option>
+            <!-- For each location you should have one <option> like below  -->
+            <option th:each="loc : ${siteLocations}"
+                    th:value="${loc.getId()}"
+                    th:text="${loc.getCity() + ', ' + loc.getCountry()}"
+                    th:selected="${locationId != null && locationId == loc.getId()}">
+            </option>
+
+        </select>
+
+        <button id="filter" type="submit">Filter</button>
+    </form>
+
+    <div>
+        <th:block sec:authorize="hasRole('ADMIN')">
+            <!-- ArchaeologicalSiteController.showAdd -->
+            <a href="archaeological-sites/add" class="add-item">Add new archaeological site</a>
+        </th:block>
+
+    </div>
+
+    <table>
+        <tr>
+            <th>Site Name</th>
+            <th>Area Size</th>
+            <th>Rating</th>
+            <th>Historical Period</th>
+            <th>SiteLocation</th>
+            <th>Open/Closed</th>
+            <th>Actions</th>
+        </tr>
+        <!-- For each archaeological site you should have one <tr> like below -->
+        <tr class="item" th:each="archaeologicalSite : ${page.getContent()}">
+            <td th:text="${archaeologicalSite.getName()}"></td>
+            <td th:text="${archaeologicalSite.getAreaSize()}"></td>
+            <td th:text="${archaeologicalSite.getRating()}"></td>
+            <td th:text="${archaeologicalSite.getPeriod()}"></td>
+            <td th:text="${archaeologicalSite.getLocation() != null} ? ${archaeologicalSite.getLocation().getCountry()} : ''"></td>
+            <!--            <td>[site.location.city], [site.location.country]</td>-->
+            <!--            <td>[site.closed] -> OPEN/CLOSED</td>-->
+            <td th:text="${archaeologicalSite.isClosed()} ? 'CLOSED' : 'OPEN'"></td>
+
+            <td>
+
+                <th:block sec:authorize="hasRole('ADMIN')">
+                    <!-- ArchaeologicalSiteController.edit -->
+                    <a th:href="@{'/archaeological-sites/edit/{id}' (id=${archaeologicalSite.getId()})}"
+                       class="edit-item">Edit</a>
+                </th:block>
+
+
+                <th:block sec:authorize="hasRole('ADMIN')">
+                    <!-- ArchaeologicalSiteController.delete -->
+                    <form th:action="@{'/archaeological-sites/delete/{id}' (id=${archaeologicalSite.getId()})}"
+                          th:method="POST">
+                        <button type="submit" class="delete-item">Delete</button>
+                    </form>
+                </th:block>
+
+                <!-- ArchaeologicalSiteController.close -->
+
+
+                <th:block sec:authorize="hasRole('ADMIN')">
+                    <form th:if="${!archaeologicalSite.isClosed()}"
+                          th:action="@{'/archaeological-sites/close/{id}' (id=${archaeologicalSite.getId()})}"
+                          th:method="POST">
+                        <button type="submit" class="close-item">Close</button>
+                    </form>
+                </th:block>
+
+            </td>
+        </tr>
+    </table>
+</div>
+
+<div>
+    <ul id="nav">
+        <li><a href="/">Home</a></li>
+        <li><a href="/login">Login</a></li>
+        <li><a href="/logout">Logout</a></li>
+    </ul>
+</div>
+
+</body>
+</html>
